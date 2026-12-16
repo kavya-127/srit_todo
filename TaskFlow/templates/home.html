@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TaskFlow | Smart Task Manager</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>💜 TaskFlow</h2>
+    <p>Your productivity space</p>
+    <a href="/">🏠 Dashboard</a>
+    <a href="#create">➕ Create Task</a>
+    <a href="#tasks">📋 My Tasks</a>
+</div>
+
+<main class="main">
+
+    <header>
+        <h1>Welcome to TaskFlow 👋</h1>
+        <p>Organize your day. Achieve your goals.</p>
+    </header>
+
+    <section class="stats">
+        <div class="stat">
+            <h3>Total Tasks</h3>
+            <h1>{{ total }}</h1>
+        </div>
+        <div class="stat">
+            <h3>Completed</h3>
+            <h1>{{ completed }}</h1>
+        </div>
+        <div class="stat">
+            <h3>Pending</h3>
+            <h1>{{ pending }}</h1>
+        </div>
+    </section>
+
+    <section class="create" id="create">
+        <h2>✨ Create a New Task</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">➕ Add My Task</button>
+        </form>
+    </section>
+
+    <section id="tasks">
+        <h2>📌 My Tasks</h2>
+
+        <div class="task-grid">
+            {% for task in tasks %}
+            <div class="task-card">
+                <h3>{{ task.title }}</h3>
+                <p>{{ task.description }}</p>
+
+                <p>Priority: {{ task.priority }}</p>
+                <p>Due: {{ task.due_date|default:"Not set" }}</p>
+
+                {% if task.completed %}
+                    <span class="done">Completed ✓</span>
+                {% else %}
+                    <span class="pending">Pending</span>
+                {% endif %}
+
+                <div class="actions">
+                    <form method="POST" action="{% url 'complete_task' task.pk %}">
+                        {% csrf_token %}
+                        <button type="submit">✓ Status</button>
+                    </form>
+
+                    <a href="{% url 'edit_task' task.pk %}">✏️ Edit</a>
+
+                    <form method="POST" action="{% url 'delete_task' task.pk %}">
+                        {% csrf_token %}
+                        <button class="delete" type="submit">🗑 Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+                <p>No tasks yet. Create your first task!</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <footer>Made with 💜 using Python & Django</footer>
+
+</main>
+</body>
+</html>
